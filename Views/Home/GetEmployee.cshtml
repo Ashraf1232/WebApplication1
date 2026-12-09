@@ -1,0 +1,44 @@
+﻿@* @{
+    Layout = "_LayoutSite";
+} *@
+
+@model List<Employees>
+
+@if (Model != null && Model.Any())
+{
+    int index = 0;
+
+    foreach (var item in Model)
+    {
+        index++;
+
+        <tr>
+            <td>@index</td>
+            <td>@item.Name</td>
+            <td>@item.Email</td>
+            <td>@item.Mobile</td>
+            <td>@item.Salary</td>
+            <td>
+                <button class="btn btn-sm btn-primary" onclick="EditEmployee(@item.Id)">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="DeleteEmployee(@item.Id)">Delete</button>
+            </td>
+            @* <td class="mb-3">
+                <label class="form-label">Select Designation</label>
+                <select class="form-select" id="ddlOption">
+                    <option value="">-- Select Option --</option>
+                    @foreach (var i in Model)
+                    {
+                        <option value="@i.Id">@i.Name</option>
+                    }
+                </select>
+            </td> *@
+        </tr>
+
+    }
+}
+else
+{
+    <tr>
+        <td colspan="5" class="text-center">No Employee Found</td>
+    </tr>
+}

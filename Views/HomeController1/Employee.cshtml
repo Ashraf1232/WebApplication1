@@ -1,0 +1,151 @@
+﻿@{
+    ViewData["Title"] = "Employee";
+    // Layout = "Employee";
+}
+
+@model List<Employees>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <h5 class="card-title">Employee Lists</h5>
+        <button type="button" class="btn btn-primary" onclick="addEmployee()">Add</button>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+
+                <tbody id="gridData"></tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalEmployee" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Or Update Employee Lists</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Id</label>
+                    <input type="hidden" class="form-control" id="id" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name" placeholder="Enter Name"/>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="text" class="form-control" id="email" placeholder="Enter Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Designation</label>
+                    <select class="form-select" id="addDesignation">
+                        <option value="0" selected disabled> <-- Select --> </option>
+                        @foreach (var item in Model)
+                        {
+                            <option value="@item.Id"> @item.Name </option>
+                        }
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="saveEmployee()">Save</button>
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts{
+
+    <script>
+
+        $(document).ready(function(){
+            GetEmployee();
+        });
+
+        function addEmployee(){
+            $("#id").val(0);
+            $("#name").val('');
+            $("#email").val('');
+            $("#modalEmployee").modal('show');
+        }
+
+        function GetEmployee(){
+            $.Post('/Home/GetEmployee',function(result){
+                $("#dataGrid").html(result);
+            });
+        }
+
+        function saveEmployee(){
+
+             var obj = {
+                 Id : $("#id").val() || 0,
+                 Name : $("#name").val() || "",
+             }
+
+            $.Post('/Home/AddOrUpdateEmployee',obj ,function(result){
+                alert(result.responseText)
+                if(result.statusCode == 1)
+                {
+                    $("#modalEmployee").modal('hide');
+                    GetEmployee();
+                }
+            });
+        }
+
+        function editEmployee(Id){
+
+            $.Post('/Home/AddOrUpdateEmployee',{Id : Id} ,function(result){
+
+                if(result && result.length > 0)
+                {
+                    var data = result[0]
+                    $("#id").val(data.id);
+                    $("#name").val(data.name);
+                    $("#modalEmployee").modal('hide');
+                }
+            });
+        }
+
+        function deleteEmployee(Id){
+
+            $.Post('/Home/DeleteEmployee',{Id : Id} ,function(result){
+                
+                if(result.statusCode == 1)
+                {
+                    alert(result.responseText)
+                    GetEmployee();
+                }
+                else
+                {
+                    alert("SomeThing Went Wrong!!")
+                }
+            });
+        }
+
+
+
+    </script>
+
+}
